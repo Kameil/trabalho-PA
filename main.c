@@ -1,5 +1,6 @@
 #include <stdio.h>
-//
+#include <stdlib.h>
+#include "src/ui/interface.h"
 // Menu Principal:
 // ● O sistema deverá apresentar um menu inicial que permita ao usuário acessar
 // as seguintes funcionalidades do jogo:
@@ -9,20 +10,32 @@
 // ● Instruções
 // ● Sair
 //
-int gerar_menu() {
-    int i = 0;
-    printf("---------- Menu:\n");
-    printf("[1] Nova partida\n");
-    printf("[2]  Continuar salvo\n");
-    printf("[3]  Ranking\n");
-    printf("[4]  Ajuda\n");
-    printf("[5]  Sair\n");
-    printf(": ");
-    scanf("%d", &i);
-    return i;
-}
 
 
 int main() {
-    int choice = gerar_menu();
+    while (1) {
+
+        int choice = exibir_menu();
+
+        if (choice == 0) break;
+
+        switch (choice) {
+            case 1:
+                printf("nova partida");
+                break;
+            case 2:
+                printf("carregar salvo");
+                break;
+            case 3:
+                printf("ranking");
+                break;
+            case 4:
+                printf("regras");
+                break;
+            case 0:
+                printf("encerrando..");
+                break;
+        }
+    }
+    rand()
 }
