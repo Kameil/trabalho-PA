@@ -48,12 +48,18 @@ Casa *criar_tabuleiro(int num_casas)
     }
     // alocar memoria para o tabuleiro
     Casa *tabuleiro = malloc((size_t)num_casas * sizeof(Casa));
-    if (casas == NULL) {
-        fprintf(stderr, "Erro ao alocar memoria para o tabuleiro.\n");
+    if (tabuleiro == NULL) {
+        fprintf(stderr, "Erro alocando a memória para ao alocar memória para o tabuleiro.\n");
         return NULL;
     }
+
+    // definir a casa incial e configurar o tipo para todas as N casas.
     configurar_casa(&tabuleiro[0], CASA_INICIO);
+    for (int i = 1; i<num_casas; i++){
+        TypeCasa tipo_sorteado = (TypeCasa)(1 + (rand() % 6));
+        configurar_casa(&tabuleiro[i], tipo_sorteado);
+    }
 
 
-    return casas;
+    return tabuleiro;
 }
