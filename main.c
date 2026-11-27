@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "src/ui/interface.h"
+#include "src/ui/tabuleiro.h"
 // Menu Principal:
 // ● O sistema deverá apresentar um menu inicial que permita ao usuário acessar
 // as seguintes funcionalidades do jogo:
@@ -21,8 +22,12 @@ int main() {
 
         switch (choice) {
             case 1:
+                // apenas exemplo de entrada de tabuleiro
                 printf("nova partida");
+                Casa *tabuleiro = criar_tabuleiro(30);
+                exibir_tabuleiro(tabuleiro, 30, 0, 0);
                 break;
+
             case 2:
                 printf("carregar salvo");
                 break;
@@ -37,5 +42,4 @@ int main() {
                 break;
         }
     }
-    rand()
 }

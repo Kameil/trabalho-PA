@@ -21,5 +21,6 @@ typedef struct {
 } Casa;
 
 Casa *criar_tabuleiro(int num_casas);
+void exibir_tabuleiro(Casa *tabuleiro, int num_casas, int posicao_j1, int posicao_j2);
 
 #endif

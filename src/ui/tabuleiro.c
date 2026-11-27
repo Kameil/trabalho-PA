@@ -63,3 +63,27 @@ Casa *criar_tabuleiro(int num_casas)
 
     return tabuleiro;
 }
+
+// exibir o tabuleiro no terminal
+void exibir_tabuleiro(Casa *tabuleiro, int num_casas, int posicao_j1, int posicao_j2) {
+    printf("------------------ TABULEIRO -------------------\n");
+    for (int i = 0; i < num_casas; i++) {
+
+
+        // layout inicial do tabuleiro
+        printf("%02d:[%c]", i, tabuleiro[i].simbolo);
+
+        if (i == posicao_j1 && i == posicao_j2) {
+            printf("(j1, j2) ");
+        }else if (i == posicao_j1) {
+            printf("(j1)     ");
+        } else if (i == posicao_j2) {
+            printf("(j2)     ");
+        } else {
+            printf("         ");
+        }
+
+        // quebra de linha para o tabuleiro não ficar uma linha reta
+        if ((i + 1) % 5 == 0 || i == num_casas - 1) printf("\n");
+    }
+}
