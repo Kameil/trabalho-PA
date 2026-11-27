@@ -85,5 +85,8 @@ void exibir_tabuleiro(Casa *tabuleiro, int num_casas, int posicao_j1, int posica
 
         // quebra de linha para o tabuleiro não ficar uma linha reta
         if ((i + 1) % 5 == 0 || i == num_casas - 1) printf("\n");
+
+
     }
+    printf(" [+] Bonus | [-] Penalidade | [H] Cura | [X] Armadilha | [T] Teleporte | [B] Bloqueio\n");
 }
