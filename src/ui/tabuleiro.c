@@ -4,7 +4,7 @@
 #include "tabuleiro.h"
 
 // selecionar o tipo da casa
-static void configurar_casa(Casa *casa, TypeCasa tipo)
+void configurar_casa(Casa *casa, TypeCasa tipo)
 {
     casa->tipo = tipo;
     casa->visitas = 0;
@@ -38,6 +38,12 @@ static void configurar_casa(Casa *casa, TypeCasa tipo)
             casa->simbolo = 'B';
             strcpy(casa->descricao, "Bloqueio (perde a proxima rodada)");
             break;
+        case CASA_ITEM:
+            casa->simbolo = 'I';
+            strcpy(casa->descricao, "Item (Jogador Recebem um item)");
+            break;
+        case NUM_TIPOS_CASA:
+            break;
     }
 }
 
@@ -56,7 +62,7 @@ Casa *criar_tabuleiro(int num_casas)
     // definir a casa incial e configurar o tipo para todas as N casas.
     configurar_casa(&tabuleiro[0], CASA_INICIO);
     for (int i = 1; i<num_casas; i++){
-        TypeCasa tipo_sorteado = (TypeCasa)(1 + (rand() % 6));
+        TypeCasa tipo_sorteado = (TypeCasa)(1 + (rand() % (NUM_TIPOS_CASA - 1)));
         configurar_casa(&tabuleiro[i], tipo_sorteado);
     }
 

@@ -6,6 +6,6 @@ void limpar_terminal();
 void iniciar_jogo_do_0();
 void load_from_saved_file();
 
-void main_game_loop(Casa *tabuleiro, int num_casas, int posicao_j1, int posicao_j2);
+void main_game_loop(Partida *partida);
 
 #endif
