@@ -55,8 +55,35 @@ void iniciar_jogo_do_0() {
 
 }
 
+void rolar_dado(Partida *partida) {
+    int dado = 1 + (rand() % 6);
+    Jogador *j = &partida->jogadores[partida->turno_jogador];
+    int posicao_atual = j->posicao;
+    // se o valor do dado mais a posicao atual passar do num de casas - 1 ele seta em num de casas - 1 e da a vitoria pro jogaador.
+    if ((dado + posicao_atual) >= partida->num_casas - 1){
+        j->posicao = partida->num_casas - 1;
+        return;
+    }
+    partida->jogadores[partida->turno_jogador].posicao += dado;
+    // fazer mais algo aqui como verificar a casa que caiu
+}
+
+void executar_acao(Partida *partida, int acao){
+    switch (acao) {
+        case 1:
+            rolar_dado(partida);
+            break;
+        default:
+            printf("opção inválida.");
+            break;
+    }
+}
+
+
+
 void main_game_loop(Partida *partida) {
-    int c;
+    int opcao;
+    char buffer[50];
 
     while (partida->rodada_atual < partida->max_rodadas) {
         // limpar terminal
@@ -75,6 +102,8 @@ void main_game_loop(Partida *partida) {
             // TODO fazer uma verificação se o jogador não está sobe algum efeito
             printf("\n");
         }
+
+
         printf("-----------------------------------------------------------------\n");
         printf("Escolha sua acao:\n");
         printf("1. Rolar dado\n");
@@ -82,14 +111,17 @@ void main_game_loop(Partida *partida) {
         printf("3. Salvar partida\n");
         printf("0. Salvar e voltar ao menu\n");
         printf(": ");
-        while ((c = fgetc(stdin)) != EOF) {
-            if (c == '\n') break;
-
+        if (fgets(buffer, sizeof(buffer), stdin)){
+            sscanf(buffer, "%d", &opcao);
         }
+
+        // executar a ação
+        executar_acao(partida, opcao);
+
         if (partida->turno_jogador == 0) {
                 partida->turno_jogador = 1; // passa para o j2 na mesma rodada
             } else {
-                partida->turno_jogador = 0; // volta para o j1
+                partida->turno_jogador = 0; // voconst char *__restrict  _Nonnull format, ...lta para o j1
                 partida->rodada_atual++;    // só aumenta a rodada depois que os 2 jogaram
             }
         }
