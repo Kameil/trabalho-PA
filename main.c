@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include "src/ui/interface.h"
 #include "src/ui/tabuleiro.h"
 #include "src/service/game.h"
@@ -14,31 +15,34 @@
 //
 
 
-int main() {
-    while (1) {
+int main(void) {
+    srand((unsigned int)time(NULL));
 
+    while (1) {
         int choice = exibir_menu();
 
-        if (choice == 0) break;
+        if (choice == 0) {
+            printf("Encerrando...\n");
+            break;
+        }
 
         switch (choice) {
             case 1:
-                // apenas exemplo de entrada de tabuleiro
                 iniciar_jogo_do_0();
                 break;
-
             case 2:
-                printf("carregar salvo");
+                // TODO dupla: chamar iniciar_de_arquivo_salvo()
+                printf("Carregar partida salva (pendente).\n");
                 break;
             case 3:
-                printf("ranking");
+                // TODO dupla: chamar exibir_ranking()
+                printf("Ranking (pendente).\n");
                 break;
             case 4:
-                printf("regras");
-                break;
-            case 0:
-                printf("encerrando..");
+                exibir_instrucoes();
                 break;
         }
     }
+
+    return 0;
 }
