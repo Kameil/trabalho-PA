@@ -94,5 +94,5 @@ void exibir_tabuleiro(Casa *tabuleiro, int num_casas, int posicao_j1, int posica
 
 
     }
-    printf(" [+] Bonus | [-] Penalidade | [H] Cura | [X] Armadilha | [T] Teleporte | [B] Bloqueio\n");
+    printf(" [+] Bonus | [-] Penalidade | [H] Cura | [X] Armadilha | [T] Teleporte | [B] Bloqueio | [I] Item\n");
 }

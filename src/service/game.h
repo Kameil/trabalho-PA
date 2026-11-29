@@ -4,8 +4,7 @@
 
 void limpar_terminal();
 void iniciar_jogo_do_0();
-void load_from_saved_file();
+void iniciar_de_arquivo_salvo();
 
 void main_game_loop(Partida *partida);
-
 #endif
