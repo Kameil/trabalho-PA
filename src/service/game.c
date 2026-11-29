@@ -1,24 +1,17 @@
 #include "game.h"
+#include "terminal.h"
 #include "../ui/tabuleiro.h"
 #include <stdio.h>
 #include <stdlib.h>
 
 #define NUM_CASAS_PADRAO 30
 
-// apagar o terminal para sobrar espaço para o jogo
-void limpar_terminal() {
-#ifdef _WIN32
-  system("cls");
-#else
-  system("clear");
-#endif
-}
-
 // em teoria o metodo que carrega o jogo salvo deverá extrair os dados da
 // partida de um local e jogar aqui no main_game_loop
 //
 
 void iniciar_de_arquivo_salvo();
+// TODO abrir a partidade por um arquivo
 
 void iniciar_jogo_do_0() {
 
@@ -190,6 +183,7 @@ void main_game_loop(Partida *partida) {
         printf("3. Salvar partida\n");
         printf("0. Salvar e voltar ao menu\n");
         printf(": ");
+        // ler a escolha
         if (fgets(buffer, sizeof(buffer), stdin)){
             sscanf(buffer, "%d", &opcao);
         }
