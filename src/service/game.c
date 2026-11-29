@@ -1,51 +1,77 @@
 #include "game.h"
 #include "terminal.h"
 #include "../ui/tabuleiro.h"
+#include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
-
-#define NUM_CASAS_PADRAO 30
+#include <string.h>
 
 // em teoria o metodo que carrega o jogo salvo deverá extrair os dados da
 // partida de um local e jogar aqui no main_game_loop
-//
+void iniciar_de_arquivo_salvo(void);
+// TODO dupla: abrir a partida a partir de um arquivo salvo
 
-void iniciar_de_arquivo_salvo();
-// TODO abrir a partidade por um arquivo
+// Lê um nome não vazio do jogador tratando entrada inválida e excesso de buffer
+static void ler_nome_jogador(int numero_jogador, char *destino, size_t tamanho) {
+    int c;
+    while (1) {
+        limpar_terminal();
+        printf("\n\n\n\n\n\n\n\n---------------------- CADASTRO ------------------------\n\n\n\n\n\n\n\n\n");
+        printf("Digite o nome do jogador %d: ", numero_jogador);
+        fflush(stdout);
 
-void iniciar_jogo_do_0() {
+        if (fgets(destino, (int)tamanho, stdin) == NULL) {
+            snprintf(destino, tamanho, "Jogador%d", numero_jogador);
+            return;
+        }
 
+        char *nl = strchr(destino, '\n');
+        if (nl != NULL) {
+            *nl = '\0';
+        } else {
+            while ((c = fgetc(stdin)) != '\n' && c != EOF) {}
+        }
+
+        // Verifica se há ao menos um caractere não espaço
+        int valido = 0;
+        for (size_t k = 0; destino[k] != '\0'; k++) {
+            if (!isspace((unsigned char)destino[k])) {
+                valido = 1;
+                break;
+            }
+        }
+
+        if (valido) return;
+
+        printf("Nome invalido! Digite um nome nao vazio.\n");
+        pausar_terminal();
+    }
+}
+
+void iniciar_jogo_do_0(void) {
     Partida *partida = calloc(1, sizeof(Partida));
     if (partida == NULL) return;
-    int c;
 
     partida->num_casas = TAMANHO_PADRAO;
     partida->rodada_atual = 1;
     partida->max_rodadas = MAX_RODADAS_PADRAO;
-    // pegar nome dos Jogadores
+
+    // Cadastra e inicializa os 2 jogadores
     for (int i = 0; i < 2; i++) {
-
-        // inicializar o pv
         partida->jogadores[i].pv = PV_INICIAL;
-
-        limpar_terminal();
-        printf("\n\n\n\n\n\n\n\n---------------------- CADASTRO ------------------------\n\n\n\n\n\n\n\n\n");
-        printf("Digite o nome do jogador %d: ", i+1);
-        scanf("%49s", partida->jogadores[i].nome);
-        while ((c = fgetc(stdin)) != '\n' && c != EOF);
+        ler_nome_jogador(i + 1, partida->jogadores[i].nome, MAX_NOME);
     }
 
-    // agora vamos pegar o tabuleiro
-    partida->tabuleiro = criar_tabuleiro(NUM_CASAS_PADRAO);
+    // Aloca e gera o tabuleiro aleatório
+    partida->tabuleiro = criar_tabuleiro(partida->num_casas);
     if (partida->tabuleiro == NULL) {
         free(partida);
         return;
     }
 
     main_game_loop(partida);
-    free(partida->tabuleiro);
+    destruir_tabuleiro(partida->tabuleiro);
     free(partida);
-
 }
 
 void aplicar_efeito_casa(Partida *partida) {
@@ -129,73 +155,213 @@ void aplicar_efeito_casa(Partida *partida) {
 void rolar_dado(Partida *partida) {
     int dado = 1 + (rand() % 6);
     Jogador *j = &partida->jogadores[partida->turno_jogador];
-    int posicao_atual = j->posicao;
-    // se o valor do dado mais a posicao atual passar do num de casas - 1 ele seta em num de casas - 1 e da a vitoria pro jogaador.
-    if ((dado + posicao_atual) >= partida->num_casas - 1){
+
+    printf("\n%s rolou o dado e tirou %d!\n", j->nome, dado);
+
+    // Se atingir ou ultrapassar a última casa, trava na última casa e encerra por vitória
+    if ((dado + j->posicao) >= partida->num_casas - 1) {
         j->posicao = partida->num_casas - 1;
+        printf("%s atingiu a ultima casa do tabuleiro!\n", j->nome);
         return;
     }
-    partida->jogadores[partida->turno_jogador].posicao += dado;
-    // fazer mais algo aqui como verificar a casa que caiu
+
+    j->posicao += dado;
     aplicar_efeito_casa(partida);
 }
 
-void executar_acao(Partida *partida, int acao){
+// Retorna: 1 = rolou dado (passa a vez) | 0 = continua no turno | -1 = sair para o menu
+int executar_acao(Partida *partida, int acao) {
     switch (acao) {
         case 1:
             rolar_dado(partida);
-            break;
+            return 1;
+        case 2:
+            // TODO dupla: oferecer_uso_item(partida, partida->turno_jogador);
+            printf("\nSistema de itens pendente.\n");
+            return 0;
+        case 3:
+            // TODO dupla: salvar_partida(partida, ...);
+            printf("\nSistema de save pendente.\n");
+            return 0;
+        case 0:
+            // TODO dupla: salvar_partida(partida, ...);
+            printf("\nVoltando ao menu principal...\n");
+            return -1;
         default:
-            printf("opção inválida.");
-            break;
+            printf("\nOpcao invalida! Digite um numero de 0 a 3.\n");
+            return 0;
     }
 }
 
+void exibir_relatorio_final(const Partida *partida, int idx_vencedor, const char *motivo) {
+    const char *nomes_efeitos[NUM_TIPOS_CASA] = {
+        "Inicio [S]", "Bonus [+]", "Penalidade [-]", "Cura [H]",
+        "Armadilha [X]", "Teleporte [T]", "Bloqueio [B]", "Item [I]"
+    };
 
+    int rodadas_jogadas = partida->rodada_atual > partida->max_rodadas
+                              ? partida->max_rodadas
+                              : partida->rodada_atual;
+
+    limpar_terminal();
+    printf("================== FIM DE PARTIDA ==================\n");
+    if (idx_vencedor >= 0) {
+        printf("Vencedor: %s (j%d)\n", partida->jogadores[idx_vencedor].nome, idx_vencedor + 1);
+    } else {
+        printf("Resultado: EMPATE!\n");
+    }
+    printf("Motivo: %s\n", motivo);
+    printf("Total de rodadas jogadas: %d\n", rodadas_jogadas);
+
+    printf("\n--- Placar Final ---\n");
+    for (int i = 0; i < 2; i++) {
+        printf("[j%d] %-15s | Pontos: %3d | PV: %3d/%d | Casa: %02d\n",
+               i + 1, partida->jogadores[i].nome, partida->jogadores[i].pontuacao,
+               partida->jogadores[i].pv, PV_INICIAL, partida->jogadores[i].posicao);
+    }
+
+    // Identifica as casas mais visitadas
+    int max_visitas = 0;
+    for (int i = 0; i < partida->num_casas; i++) {
+        if (partida->tabuleiro[i].visitas > max_visitas) {
+            max_visitas = partida->tabuleiro[i].visitas;
+        }
+    }
+    printf("\n--- Casas Mais Visitadas (%d visita(s)) ---\n", max_visitas);
+    if (max_visitas == 0) {
+        printf("Nenhuma casa especial foi visitada.\n");
+    } else {
+        for (int i = 0; i < partida->num_casas; i++) {
+            if (partida->tabuleiro[i].visitas == max_visitas) {
+                printf("Casa %02d [%c] - %s\n",
+                       i, partida->tabuleiro[i].simbolo, partida->tabuleiro[i].descricao);
+            }
+        }
+    }
+
+    // Exibe histórico dos efeitos ativados e destaca os mais ativados
+    int max_efeito = 0;
+    printf("\n--- Historico de Efeitos Ativados ---\n");
+    for (int i = 1; i < NUM_TIPOS_CASA; i++) {
+        printf("%-16s: %d vez(es)\n", nomes_efeitos[i], partida->efeitos_ativados[i]);
+        if (partida->efeitos_ativados[i] > max_efeito) {
+            max_efeito = partida->efeitos_ativados[i];
+        }
+    }
+    if (max_efeito > 0) {
+        printf("Efeito(s) mais ativado(s): ");
+        for (int i = 1; i < NUM_TIPOS_CASA; i++) {
+            if (partida->efeitos_ativados[i] == max_efeito) {
+                printf("%s ", nomes_efeitos[i]);
+            }
+        }
+        printf("(%d vez(es))\n", max_efeito);
+    }
+    printf("====================================================\n");
+
+    // TODO dupla: registrar_no_ranking(partida, idx_vencedor, ...);
+    pausar_terminal();
+}
 
 void main_game_loop(Partida *partida) {
     int opcao;
+    char extra;
     char buffer[50];
+    int idx_vencedor = -1;
+    const char *motivo = "";
 
-    while (partida->rodada_atual < partida->max_rodadas) {
-        // limpar terminal
+    while (partida->rodada_atual <= partida->max_rodadas) {
+        Jogador *atual = &partida->jogadores[partida->turno_jogador];
+
+        // Limpa terminal e exibe o estado atual do tabuleiro e dos jogadores
         limpar_terminal();
-        // mostrar o tabuleiro atual
-        exibir_tabuleiro(partida->tabuleiro, partida->num_casas, partida->jogadores[0].posicao, partida->jogadores[1].posicao);
-        printf("\n---------------\n");
-        printf("Vez de jogador: %s", partida->jogadores[partida->turno_jogador].nome);
-        printf("\n---------------\n");
-            // [j1] Nome   | PV: 85/100 | Pontos:  45 | Casa: 06 | Itens: 2/3
-            // [j2] Nome  | PV: 70/100 | Pontos:  30 | Casa: 03 | Itens: 1/3 [BLOQUEADO]
-        for (size_t i = 0; i < sizeof(partida->jogadores) / sizeof(partida->jogadores[0]); i++) {
-            printf("[j%d] %s    | PV: %02d/100 | Pontos: %02d | Casa %02d | Itens: %d/3 ",
-                (int)i+1, partida->jogadores[i].nome, partida->jogadores[i].pv, partida->jogadores[i].pontuacao, partida->jogadores[i].posicao, partida->jogadores[i].qtd_itens);
+        exibir_tabuleiro(partida->tabuleiro, partida->num_casas,
+                         partida->jogadores[0].posicao, partida->jogadores[1].posicao);
 
-            // TODO fazer uma verificação se o jogador não está sobe algum efeito
-            printf("\n");
-        }
-
-
+        printf("\n-----------------------------------------------------------------\n");
+        printf("Rodada: %d/%d  |  Vez de: %s (j%d)\n",
+               partida->rodada_atual, partida->max_rodadas,
+               atual->nome, partida->turno_jogador + 1);
         printf("-----------------------------------------------------------------\n");
-        printf("Escolha sua acao:\n");
-        printf("1. Rolar dado\n");
-        printf("2. Usar item do inventario (%d disponiveis)\n", partida->jogadores[partida->turno_jogador].qtd_itens);
-        printf("3. Salvar partida\n");
-        printf("0. Salvar e voltar ao menu\n");
-        printf(": ");
-        // ler a escolha
-        if (fgets(buffer, sizeof(buffer), stdin)){
-            sscanf(buffer, "%d", &opcao);
+
+        for (size_t i = 0; i < sizeof(partida->jogadores) / sizeof(partida->jogadores[0]); i++) {
+            printf("[j%zu] %-12s | PV: %3d/100 | Pontos: %3d | Casa: %02d | Itens: %d/%d%s\n",
+                   i + 1, partida->jogadores[i].nome, partida->jogadores[i].pv,
+                   partida->jogadores[i].pontuacao, partida->jogadores[i].posicao,
+                   partida->jogadores[i].qtd_itens, MAX_ITENS_INVENTARIO,
+                   partida->jogadores[i].rodadas_bloqueadas > 0 ? " [BLOQUEADO]" : "");
         }
 
-        // executar a ação
-        executar_acao(partida, opcao);
+        // Verifica se o jogador da vez está bloqueado
+        if (atual->rodadas_bloqueadas > 0) {
+            atual->rodadas_bloqueadas--;
+            printf("\n[!] %s esta bloqueado e perdeu esta rodada!\n", atual->nome);
+            pausar_terminal();
+        } else {
+            printf("-----------------------------------------------------------------\n");
+            printf("Escolha sua acao:\n");
+            printf("1. Rolar dado\n");
+            printf("2. Usar item do inventario (%d disponiveis)\n", atual->qtd_itens);
+            printf("3. Salvar partida\n");
+            printf("0. Salvar e voltar ao menu\n");
+            printf(": ");
+            fflush(stdout);
 
-        if (partida->turno_jogador == 0) {
-                partida->turno_jogador = 1; // passa para o j2 na mesma rodada
-            } else {
-                partida->turno_jogador = 0; // voconst char *__restrict  _Nonnull format, ...lta para o j1
-                partida->rodada_atual++;    // só aumenta a rodada depois que os 2 jogaram
+            if (fgets(buffer, sizeof(buffer), stdin) == NULL) return;
+            if (strchr(buffer, '\n') == NULL && !feof(stdin)) {
+                int c;
+                while ((c = getchar()) != '\n' && c != EOF) {}
+                opcao = -1;
+            } else if (sscanf(buffer, "%d %c", &opcao, &extra) != 1) {
+                opcao = -1;
+            }
+
+            int resultado = executar_acao(partida, opcao);
+            pausar_terminal();
+
+            if (resultado == -1) return;  // sai da partida sem exibir relatório final
+            if (resultado == 0) continue; // permanece no turno do mesmo jogador
+
+            // Verifica condições imediatas de fim de jogo
+            if (atual->posicao >= partida->num_casas - 1) {
+                idx_vencedor = partida->turno_jogador;
+                motivo = "Atingiu a ultima casa do tabuleiro";
+                break;
+            }
+            if (atual->pv <= 0) {
+                idx_vencedor = 1 - partida->turno_jogador;
+                motivo = "Eliminacao do adversario (PV zerados)";
+                break;
             }
         }
+
+        // Alterna turno e avança a rodada somente após os dois jogadores jogarem
+        if (partida->turno_jogador == 0) {
+            partida->turno_jogador = 1;
+        } else {
+            partida->turno_jogador = 0;
+            partida->rodada_atual++;
+        }
+    }
+
+    // Fim por limite de rodadas: vence maior pontuação (desempate por maior PV)
+    if (idx_vencedor == -1) {
+        if (partida->jogadores[0].pontuacao > partida->jogadores[1].pontuacao) {
+            idx_vencedor = 0;
+            motivo = "Maior pontuacao ao fim das rodadas";
+        } else if (partida->jogadores[1].pontuacao > partida->jogadores[0].pontuacao) {
+            idx_vencedor = 1;
+            motivo = "Maior pontuacao ao fim das rodadas";
+        } else if (partida->jogadores[0].pv > partida->jogadores[1].pv) {
+            idx_vencedor = 0;
+            motivo = "Empate em pontos - vitoria por maior PV";
+        } else if (partida->jogadores[1].pv > partida->jogadores[0].pv) {
+            idx_vencedor = 1;
+            motivo = "Empate em pontos - vitoria por maior PV";
+        } else {
+            motivo = "Empate total em pontuacao e PV";
+        }
+    }
+
+    exibir_relatorio_final(partida, idx_vencedor, motivo);
 }

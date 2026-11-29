@@ -40,7 +40,7 @@ void configurar_casa(Casa *casa, TypeCasa tipo)
             break;
         case CASA_ITEM:
             casa->simbolo = 'I';
-            strcpy(casa->descricao, "Item (Jogador Recebem um item)");
+            strcpy(casa->descricao, "Item (jogador recebe um item)");
             break;
         case NUM_TIPOS_CASA:
             break;
@@ -55,7 +55,7 @@ Casa *criar_tabuleiro(int num_casas)
     // alocar memoria para o tabuleiro
     Casa *tabuleiro = malloc((size_t)num_casas * sizeof(Casa));
     if (tabuleiro == NULL) {
-        fprintf(stderr, "Erro alocando a memória para ao alocar memória para o tabuleiro.\n");
+        fprintf(stderr, "Erro ao alocar memoria para o tabuleiro.\n");
         return NULL;
     }
 
@@ -70,8 +70,17 @@ Casa *criar_tabuleiro(int num_casas)
     return tabuleiro;
 }
 
+// liberar memoria alocada para o tabuleiro
+void destruir_tabuleiro(Casa *tabuleiro)
+{
+    free(tabuleiro);
+}
+
 // exibir o tabuleiro no terminal
 void exibir_tabuleiro(Casa *tabuleiro, int num_casas, int posicao_j1, int posicao_j2) {
+    if (tabuleiro == NULL || num_casas <= 0) {
+        return;
+    }
     printf("------------------ TABULEIRO -------------------\n");
     for (int i = 0; i < num_casas; i++) {
 
