@@ -9,7 +9,7 @@ int executar_acao(Partida *partida, int acao);
 void aplicar_efeito_casa(Partida *partida);
 void exibir_relatorio_final(const Partida *partida, int idx_vencedor, const char *motivo);
 void main_game_loop(Partida *partida);
-void vencedor(Partida *partida, int *idx_jogador);
+char *partida_ganha(Partida *partida, int *idx_vencedor);
 
 
 #endif

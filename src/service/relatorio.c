@@ -23,6 +23,7 @@ void exibir_relatorio_final(const Partida *partida, int idx_vencedor, const char
     printf("Motivo: %s\n", motivo);
     printf("Total de rodadas jogadas: %d\n", rodadas_jogadas);
 
+    // printar as informações dos dois jogadores
     printf("\n--- Placar Final ---\n");
     for (int i = 0; i < 2; i++) {
         printf("[j%d] %-15s | Pontos: %3d | PV: %3d/%d | Casa: %02d\n",

@@ -1,28 +1,24 @@
+#include <stddef.h>
 #include <stdio.h>
 #include "save.h"
 #include "../ui/tabuleiro.h"
 
 
-void save(const char *caminho, Jogador *j){
-    FILE *arq = fopen(caminho, "wb"){
+void save_partida(const char *caminho, Partida *p){
+    FILE *arq = fopen(caminho, "wb");
     if(arq == NULL){
         printf("nao foi possivel salvar tente novaente");
-        return; }
+        return;
+    }
+    fwrite(p, sizeof(Partida), 1, arq);
+    // se nós formos fazer um numero de casas diferente tem q mudar aq
+    fwrite(p->tabuleiro, sizeof(Casa), (size_t)p->num_casas, arq);
 
-    fwrite(j, sizeof(jogador), 2, arq);
-    fclose(arq);}
+    // fechar o arquivo
+    fclose(arq);
+
 }
 
-void load(const char *caminho, Jogador *j){
-    FILE *arq = fopen(caminho, "rb"){
-    if(arq == NULL){
-        printf("nao foi possivel carregar, pois ainda nao existem saves");
-        return; }
-
-    fread(j, sizeof(jogador), 1, arq);
-
-
-/*void iniciar_de_arquivo_salvo(void){
-    printf(""\n\n\n\n\n\n\n\n---------------------- Save ------------------------\n\n\n\n\n\n\n\n\n");*/
-
+Partida carregar_salvo(char *caminho) {
+    FILE *f = f;
 }

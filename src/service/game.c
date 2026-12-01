@@ -91,6 +91,13 @@ void aplicar_efeito_casa(Partida *partida) {
     printf("\n%s parou na casa %02d [%c] - %s\n",
            atual->nome, atual->posicao, casa->simbolo, casa->descricao);
 
+    if (atual->escudo_ativo &&
+        (casa->tipo == CASA_PENALIDADE || casa->tipo == CASA_ARMADILHA || casa->tipo == CASA_BLOQUEIO)) {
+        atual->escudo_ativo = 0;
+        printf("[ESCUDO] %s bloqueou o efeito negativo desta casa!\n", atual->nome);
+        return;
+    }
+
     switch (casa->tipo) {
         case CASA_BONUS: {
             int pontos = 10 + (rand() % 21); // 10 a 30
@@ -143,15 +150,18 @@ void aplicar_efeito_casa(Partida *partida) {
             break;
 
         case CASA_ITEM:
-		// TODO dupla: sortear item e adicionar no inventario do jogador atual
-
-            printf("[I] Casa de item! (integracao com itens pendente)\n");
+            Item item_sorteado;
+            item_sorteado = sortear_item();
+            adicionar_item(atual, item_sorteado);
+            printf("[I] Casa de item! (%s Recebido!)\n", item_sorteado.nome);
             break;
 
         case CASA_INICIO:
         case NUM_TIPOS_CASA:
             break;
 	}
+
+    atual->escudo_ativo = 0;
 }
 
 
@@ -161,6 +171,11 @@ void rolar_dado(Partida *partida) {
 
     printf("\n%s rolou o dado e tirou %d!\n", j->nome, dado);
 
+    if (j->bonus_dado > 0) {
+        printf("Dado Turbo ativo! +%d no movimento.\n", j->bonus_dado);
+        dado += j->bonus_dado;
+        j->bonus_dado = 0;
+    }
     // Se atingir ou ultrapassar a última casa, trava na última casa e encerra por vitória
     if ((dado + j->posicao) >= partida->num_casas - 1) {
         j->posicao = partida->num_casas - 1;
@@ -179,7 +194,7 @@ int executar_acao(Partida *partida, int acao) {
             rolar_dado(partida);
             return 1;
         case 2:
-            // TODO dupla: oferecer_uso_item(partida, partida->turno_jogador);
+            pos_menu_itens(partida, partida->turno_jogador);
             printf("\nSistema de itens pendente.\n");
             return 0;
         case 3:
@@ -197,8 +212,8 @@ int executar_acao(Partida *partida, int acao) {
 }
 
 
-
-char* vencedor(Partida *partida, int *idx_vencedor) {
+// definir quqem ganhou e o vencedor
+char* partida_ganha(Partida *partida, int *idx_vencedor) {
     if (partida->jogadores[0].pontuacao > partida->jogadores[1].pontuacao) {
         idx_vencedor = 0;
         return "Maior pontuacao ao fim das rodadas";
@@ -299,7 +314,7 @@ void main_game_loop(Partida *partida) {
 
     // Fim por limite de rodadas: vence maior pontuação (desempate por maior PV)
     if (idx_vencedor == -1) {
-        motivo = vencedor(partida, &idx_vencedor);
+        motivo = partida_ganha(partida, &idx_vencedor);
     }
 
     exibir_relatorio_final(partida, idx_vencedor, motivo);
