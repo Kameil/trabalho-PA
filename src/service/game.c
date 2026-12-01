@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../ui/itens.h"
+#include "relatorio.h"
 
 // em teoria o metodo que carrega o jogo salvo deverá extrair os dados da
 // partida de um local e jogar aqui no main_game_loop
@@ -142,6 +144,7 @@ void aplicar_efeito_casa(Partida *partida) {
 
         case CASA_ITEM:
 		// TODO dupla: sortear item e adicionar no inventario do jogador atual
+
             printf("[I] Casa de item! (integracao com itens pendente)\n");
             break;
 
@@ -193,74 +196,24 @@ int executar_acao(Partida *partida, int acao) {
     }
 }
 
-void exibir_relatorio_final(const Partida *partida, int idx_vencedor, const char *motivo) {
-    const char *nomes_efeitos[NUM_TIPOS_CASA] = {
-        "Inicio [S]", "Bonus [+]", "Penalidade [-]", "Cura [H]",
-        "Armadilha [X]", "Teleporte [T]", "Bloqueio [B]", "Item [I]"
-    };
 
-    int rodadas_jogadas = partida->rodada_atual > partida->max_rodadas
-                              ? partida->max_rodadas
-                              : partida->rodada_atual;
 
-    limpar_terminal();
-    printf("================== FIM DE PARTIDA ==================\n");
-    if (idx_vencedor >= 0) {
-        printf("Vencedor: %s (j%d)\n", partida->jogadores[idx_vencedor].nome, idx_vencedor + 1);
+char* vencedor(Partida *partida, int *idx_vencedor) {
+    if (partida->jogadores[0].pontuacao > partida->jogadores[1].pontuacao) {
+        idx_vencedor = 0;
+        return "Maior pontuacao ao fim das rodadas";
+    } else if (partida->jogadores[1].pontuacao > partida->jogadores[0].pontuacao) {
+        *idx_vencedor = 1;
+        return "Maior pontuacao ao fim das rodadas";
+    } else if (partida->jogadores[0].pv > partida->jogadores[1].pv) {
+        *idx_vencedor = 0;
+        return "Empate em pontos - vitoria por maior PV";
+    } else if (partida->jogadores[1].pv > partida->jogadores[0].pv) {
+        *idx_vencedor = 1;
+        return "Empate em pontos - vitoria por maior PV";
     } else {
-        printf("Resultado: EMPATE!\n");
+        return "Empate total em pontuacao e PV";
     }
-    printf("Motivo: %s\n", motivo);
-    printf("Total de rodadas jogadas: %d\n", rodadas_jogadas);
-
-    printf("\n--- Placar Final ---\n");
-    for (int i = 0; i < 2; i++) {
-        printf("[j%d] %-15s | Pontos: %3d | PV: %3d/%d | Casa: %02d\n",
-               i + 1, partida->jogadores[i].nome, partida->jogadores[i].pontuacao,
-               partida->jogadores[i].pv, PV_INICIAL, partida->jogadores[i].posicao);
-    }
-
-    // Identifica as casas mais visitadas
-    int max_visitas = 0;
-    for (int i = 0; i < partida->num_casas; i++) {
-        if (partida->tabuleiro[i].visitas > max_visitas) {
-            max_visitas = partida->tabuleiro[i].visitas;
-        }
-    }
-    printf("\n--- Casas Mais Visitadas (%d visita(s)) ---\n", max_visitas);
-    if (max_visitas == 0) {
-        printf("Nenhuma casa especial foi visitada.\n");
-    } else {
-        for (int i = 0; i < partida->num_casas; i++) {
-            if (partida->tabuleiro[i].visitas == max_visitas) {
-                printf("Casa %02d [%c] - %s\n",
-                       i, partida->tabuleiro[i].simbolo, partida->tabuleiro[i].descricao);
-            }
-        }
-    }
-
-    // Exibe histórico dos efeitos ativados e destaca os mais ativados
-    int max_efeito = 0;
-    printf("\n--- Historico de Efeitos Ativados ---\n");
-    for (int i = 1; i < NUM_TIPOS_CASA; i++) {
-        printf("%-16s: %d vez(es)\n", nomes_efeitos[i], partida->efeitos_ativados[i]);
-        if (partida->efeitos_ativados[i] > max_efeito) {
-            max_efeito = partida->efeitos_ativados[i];
-        }
-    }
-    if (max_efeito > 0) {
-        printf("Efeito(s) mais ativado(s): ");
-        for (int i = 1; i < NUM_TIPOS_CASA; i++) {
-            if (partida->efeitos_ativados[i] == max_efeito) {
-                printf("%s ", nomes_efeitos[i]);
-            }
-        }
-        printf("(%d vez(es))\n", max_efeito);
-    }
-    printf("====================================================\n");
-
-    // TODO dupla: registrar_no_ranking(partida, idx_vencedor, ...);
-    pausar_terminal();
 }
 
 void main_game_loop(Partida *partida) {
@@ -346,21 +299,7 @@ void main_game_loop(Partida *partida) {
 
     // Fim por limite de rodadas: vence maior pontuação (desempate por maior PV)
     if (idx_vencedor == -1) {
-        if (partida->jogadores[0].pontuacao > partida->jogadores[1].pontuacao) {
-            idx_vencedor = 0;
-            motivo = "Maior pontuacao ao fim das rodadas";
-        } else if (partida->jogadores[1].pontuacao > partida->jogadores[0].pontuacao) {
-            idx_vencedor = 1;
-            motivo = "Maior pontuacao ao fim das rodadas";
-        } else if (partida->jogadores[0].pv > partida->jogadores[1].pv) {
-            idx_vencedor = 0;
-            motivo = "Empate em pontos - vitoria por maior PV";
-        } else if (partida->jogadores[1].pv > partida->jogadores[0].pv) {
-            idx_vencedor = 1;
-            motivo = "Empate em pontos - vitoria por maior PV";
-        } else {
-            motivo = "Empate total em pontuacao e PV";
-        }
+        motivo = vencedor(partida, &idx_vencedor);
     }
 
     exibir_relatorio_final(partida, idx_vencedor, motivo);

@@ -47,6 +47,8 @@ typedef struct {
     Item inventario[MAX_ITENS_INVENTARIO];
     int qtd_itens;
     int rodadas_bloqueadas;
+    int bonus_dado;
+    int escudo_ativo;
 } Jogador;
 
 typedef struct {
