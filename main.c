@@ -1,9 +1,10 @@
+#include "src/service/game.h"
+#include "src/ui/interface.h"
+#include "src/ui/ranking.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
-#include "src/ui/interface.h"
-#include "src/ui/tabuleiro.h"
-#include "src/service/game.h"
+
 // Menu Principal:
 // ● O sistema deverá apresentar um menu inicial que permita ao usuário acessar
 // as seguintes funcionalidades do jogo:
@@ -13,7 +14,6 @@
 // ● Instruções
 // ● Sair
 //
-
 
 int main(void) {
     srand((unsigned int)time(NULL));
@@ -27,19 +27,18 @@ int main(void) {
         }
 
         switch (choice) {
-            case 1:
-                iniciar_jogo_do_0();
-                break;
-            case 2:
-                iniciar_de_arquivo_salvo();
-                break;
-            case 3:
-                // TODO dupla: chamar exibir_ranking()
-                printf("Ranking (pendente).\n");
-                break;
-            case 4:
-                exibir_instrucoes();
-                break;
+        case 1:
+            iniciar_jogo_do_0();
+            break;
+        case 2:
+            iniciar_de_arquivo_salvo();
+            break;
+        case 3:
+            exibir_ranking();
+            break;
+        case 4:
+            exibir_instrucoes();
+            break;
         }
     }
 
