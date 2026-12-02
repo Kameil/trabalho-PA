@@ -355,4 +355,6 @@ void main_game_loop(Partida *partida) {
     registrar_no_ranking(partida, idx_vencedor);
     // exibe o relatorio final da partida
     exibir_relatorio_final(partida, idx_vencedor, motivo);
+
+
 }

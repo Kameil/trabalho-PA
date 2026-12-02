@@ -70,4 +70,7 @@ void exibir_relatorio_final(const Partida *partida, int idx_vencedor, const char
     }
     printf("====================================================\n");
     pausar_terminal();
+    //pausa o terminal
+    limpar_terminal();
+    //limpa o terminal
 }

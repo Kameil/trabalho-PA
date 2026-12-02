@@ -7,13 +7,20 @@
 
 #define ARQUIVO_RANKING "./ranking.dados"
 // essa função tem que ser chamada depois da partida acabar
-//
+
+void ordernar_rank(RegistroRanking *lista, int qtd) {
+
+}
+
+
 void registrar_no_ranking(const Partida *partida, int idx_vencedor) {
     RegistroRanking reg = {0};
     // definir o vencedor e o perderdor
     int v = (idx_vencedor == 1) ? 1 : 0;
     int p = 1 - v;
 
+
+    // vencedor_partida e perderdor_partida
     Jogador v_p = partida->jogadores[v];
     Jogador p_p = partida->jogadores[p];
     if (idx_vencedor == -1)
@@ -79,6 +86,7 @@ void exibir_ranking(void) {
     fclose(f);
 
     // TODO ordernar o ranking
+
     limpar_terminal();
     printf(
         "\n=========================== RANKING ===========================\n");
