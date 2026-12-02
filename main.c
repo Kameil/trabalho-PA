@@ -31,8 +31,7 @@ int main(void) {
                 iniciar_jogo_do_0();
                 break;
             case 2:
-                // TODO dupla: chamar iniciar_de_arquivo_salvo()
-                printf("Carregar partida salva (pendente).\n");
+                iniciar_de_arquivo_salvo();
                 break;
             case 3:
                 // TODO dupla: chamar exibir_ranking()

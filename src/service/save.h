@@ -3,8 +3,8 @@
 #include <stdio.h>
 #include "../ui/tabuleiro.h"
 
-void salvar_partida(void);
+void salvar_partida(const char *caminho, Partida *p);
 void load(void);
-Partida carregar_salvo(char *caminho);
+Partida *carregar_salvo(const char *caminho);
 
 #endif
