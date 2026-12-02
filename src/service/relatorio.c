@@ -69,7 +69,5 @@ void exibir_relatorio_final(const Partida *partida, int idx_vencedor, const char
         printf("(%d vez(es))\n", max_efeito);
     }
     printf("====================================================\n");
-
-    // TODO dupla: registrar_no_ranking(partida, idx_vencedor, ...);
     pausar_terminal();
 }

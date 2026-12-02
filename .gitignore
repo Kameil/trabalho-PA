@@ -1,2 +1,7 @@
 game
+src/service/game
+a.out
+*.o
+*.dados
+*.dat
 ArenaDosAlgoritmos_JogoDeTabuleiro.pdf

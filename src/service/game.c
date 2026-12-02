@@ -8,6 +8,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "../ui/ranking.h"
 
 // em teoria o metodo que carrega o jogo salvo deverá extrair os dados da
 // partida de um local e jogar aqui no main_game_loop
@@ -251,9 +252,6 @@ char *partida_ganha(Partida *partida, int *idx_vencedor) {
 }
 
 void main_game_loop(Partida *partida) {
-  int opcao;
-  char extra;
-  char buffer[50];
   int idx_vencedor = -1;
   const char *motivo = "";
 
@@ -300,16 +298,9 @@ void main_game_loop(Partida *partida) {
       printf(": ");
       fflush(stdout);
 
-      if (fgets(buffer, sizeof(buffer), stdin) == NULL)
-        return;
-      if (strchr(buffer, '\n') == NULL && !feof(stdin)) {
-        int c;
-        while ((c = getchar()) != '\n' && c != EOF) {
-        }
-        opcao = -1;
-      } else if (sscanf(buffer, "%d %c", &opcao, &extra) != 1) {
-        opcao = -1;
-      }
+      int opcao = esperar_opcao();
+      if (opcao == -2) return;
+
 
       int resultado = executar_acao(partida, opcao);
       pausar_terminal();
@@ -320,11 +311,13 @@ void main_game_loop(Partida *partida) {
         continue; // permanece no turno do mesmo jogador
 
       // Verifica condições imediatas de fim de jogo
+      // se o jogador atual estiver ja tiver rolado o dado até uma casa de numero maior que a dele
       if (atual->posicao >= partida->num_casas - 1) {
         idx_vencedor = partida->turno_jogador;
         motivo = "Atingiu a ultima casa do tabuleiro";
         break;
       }
+      // se o jogador já não tem mais vida
       if (atual->pv <= 0) {
         idx_vencedor = 1 - partida->turno_jogador;
         motivo = "Eliminacao do adversario (PV zerados)";
@@ -345,6 +338,8 @@ void main_game_loop(Partida *partida) {
   if (idx_vencedor == -1) {
     motivo = partida_ganha(partida, &idx_vencedor);
   }
-
+  // registra o vencedor o ranking
+  registrar_no_ranking(partida, idx_vencedor);
+  // exibe o relatorio final da partida
   exibir_relatorio_final(partida, idx_vencedor, motivo);
 }

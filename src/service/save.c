@@ -38,6 +38,7 @@ Partida *carregar_salvo(const char *caminho) {
 
   p->tabuleiro = malloc((size_t)p->num_casas * sizeof(Casa));
   if (p->tabuleiro == NULL) {
+    free(p->tabuleiro);
     free(p);
     fclose(f);
     return NULL;
