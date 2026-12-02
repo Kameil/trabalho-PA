@@ -210,7 +210,7 @@ void rolar_dado(Partida *partida) {
 
 // Retorna: 1 = rolou dado (passa a vez) | 0 = continua no turno | -1 = sair
 // para o menu
-int executar_acao(Partida *partida, int acao) {
+static int executar_acao(Partida *partida, int acao) {
     switch (acao) {
     case 1:
         rolar_dado(partida);

@@ -8,8 +8,19 @@
 #define ARQUIVO_RANKING "./ranking.dados"
 // essa função tem que ser chamada depois da partida acabar
 
-void ordernar_rank(RegistroRanking *lista, int qtd) {
+// insertion sort
+static void ordenar_ranking(RegistroRanking *lista, int qtd) {
+    for (int i = 1; i < qtd; i++) {
+        RegistroRanking chave = lista[i];
+        int j = i - 1;
 
+        // Empurra para a direita quem tiver pontuacao menor que a chave
+        while (j >= 0 && lista[j].pontuacao_vencedor < chave.pontuacao_vencedor) {
+            lista[j + 1] = lista[j];
+            j--;
+        }
+        lista[j + 1] = chave;
+    }
 }
 
 
@@ -86,6 +97,7 @@ void exibir_ranking(void) {
     fclose(f);
 
     // TODO ordernar o ranking
+    ordenar_ranking(lista, qtd);
 
     limpar_terminal();
     printf(
