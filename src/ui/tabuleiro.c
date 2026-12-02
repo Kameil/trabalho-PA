@@ -89,11 +89,11 @@ void exibir_tabuleiro(Casa *tabuleiro, int num_casas, int posicao_j1, int posica
         printf("%02d:[%c]", i, tabuleiro[i].simbolo);
 
         if (i == posicao_j1 && i == posicao_j2) {
-            printf("(j1, j2) ");
+            printf("\033[31m(j1)\033[0m \033[34m(j2)\033[0m");
         }else if (i == posicao_j1) {
-            printf("(j1)     ");
+            printf("\033[31m(j1)\033[0m     ");
         } else if (i == posicao_j2) {
-            printf("(j2)     ");
+            printf("\033[34m(j2)\033[0m     ");
         } else {
             printf("         ");
         }
