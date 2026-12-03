@@ -222,13 +222,16 @@ static int executar_acao(Partida *partida, int acao) {
         salvar_partida("./partida.dados", partida);
         printf("\nPartida Salva!");
         return 0;
+    case 4:
+        printf("Saindo...");
+        return -1;
     case 0:
         salvar_partida("./partida.dados", partida);
         printf("\nPartida salva!\n");
         printf("\nVoltando ao menu principal...\n");
         return -1;
     default:
-        printf("\nOpcao invalida! Digite um numero de 0 a 3.\n");
+        printf("\nOpcao invalida! Digite um numero de 0 a 4.\n");
         return 0;
     }
 }
@@ -303,6 +306,7 @@ void main_game_loop(Partida *partida) {
             printf("2. Usar item do inventario (%d disponiveis)\n",
                    atual->qtd_itens);
             printf("3. Salvar partida\n");
+            printf("4. Sair sem salvar\n");
             printf("0. Salvar e voltar ao menu\n");
             printf(": ");
             fflush(stdout);
